@@ -2,14 +2,50 @@ import os
 import streamlit as st
 from groq import Groq
 
-# Page configuration
+# 1. Page configuration
 st.set_page_config(
     page_title="Waseela AI Assistant",
     page_icon="🤖",
     layout="centered"
 )
 
-# Load Groq API key securely from Streamlit Secrets (fallback to env var)
+# 2. Custom CSS: Hide top-right toolbar (Fork, GitHub icon, 3-dot menu)
+st.markdown(
+    """
+    <style>
+    /* Hide Streamlit top toolbar, Fork button, GitHub icon, and kebab menu */
+    [data-testid="stToolbar"],
+    .stAppToolbar,
+    [data-testid="stDecoration"],
+    [data-testid="stStatusWidget"],
+    [data-testid="stAppDeployButton"],
+    .stDeployButton,
+    #MainMenu,
+    header [data-testid="stToolbar"],
+    .viewerBadge_container__1QSob,
+    .viewerBadge_link__1S137 {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        width: 0 !important;
+    }
+
+    /* Keep the sidebar toggle button visible and clickable */
+    [data-testid="stSidebarCollapsedControl"] {
+        display: block !important;
+        visibility: visible !important;
+    }
+
+    /* Slightly adjust top spacing after hiding toolbar */
+    .block-container {
+        padding-top: 2rem !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+# 3. Load Groq API key securely
 api_key = None
 try:
     api_key = st.secrets["GROQ_API_KEY"]
@@ -18,31 +54,31 @@ except Exception:
 
 if not api_key:
     st.error(
-        "⚠️ GROQ_API_KEY is missing. Please add it in Streamlit Cloud → Manage app → Settings → Secrets."
+        "⚠️ GROQ_API_KEY غائب ہے۔ براہ کرم اسے Streamlit Cloud → Manage app → Settings → Secrets میں شامل کریں۔"
     )
     st.stop()
 
 client = Groq(api_key=api_key)
 
-# Sidebar controls
+# 4. Sidebar controls
 with st.sidebar:
     st.title("🤖 Waseela AI Assistant")
-    st.caption("Urdu-first AI Assistant powered by Groq")
+    st.caption("اردو فرسٹ AI اسسٹنٹ | Powered by Groq")
 
     language = st.selectbox(
-        "Response Language",
+        "جواب کی زبان منتخب کریں / Response Language",
         options=["Urdu Script (اردو)", "Roman Urdu", "English"],
         index=0
     )
 
-    if st.button("🗑️ Clear Chat"):
+    if st.button("🗑️ چیٹ صاف کریں / Clear Chat"):
         st.session_state.messages = []
         st.rerun()
 
     st.divider()
-    st.caption("Share the app link with anyone to use it. Viewers cannot manage or edit the app.")
+    st.caption("کسی بھی شخص کو ایپ کا لنک بھیجیں۔ دیکھنے والے ایپ کو تبدیل یا مینیج نہیں کر سکتے۔")
 
-# Language-specific configuration
+# 5. Language settings
 if language == "Urdu Script (اردو)":
     system_prompt = (
         "You are Waseela AI Assistant. Always respond ONLY in clear, natural Urdu "
@@ -83,7 +119,7 @@ else:
     )
     apply_urdu_css = False
 
-# Optional RTL & Nastaliq styling only for Urdu Script responses
+# 6. Urdu RTL + Nastaliq styling for chat messages
 if apply_urdu_css:
     st.markdown(
         """
@@ -107,29 +143,28 @@ if apply_urdu_css:
         unsafe_allow_html=True
     )
 
-# Header
+# 7. App header
 st.title("Waseela AI Assistant")
 st.caption("آپ کا ذہین اردو معاون | Your Smart Urdu AI Assistant")
 
-# Initialize chat history
+# 8. Initialize or reset chat history
 if "messages" not in st.session_state or "lang" not in st.session_state:
     st.session_state.messages = [
         {"role": "assistant", "content": welcome_text}
     ]
     st.session_state.lang = language
 elif st.session_state.lang != language:
-    # Reset welcome message when language changes
     st.session_state.messages = [
         {"role": "assistant", "content": welcome_text}
     ]
     st.session_state.lang = language
 
-# Display chat messages
+# 9. Display chat messages
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-# Chat input
+# 10. Chat input and response
 user_prompt = st.chat_input(input_placeholder)
 
 if user_prompt:
@@ -137,7 +172,6 @@ if user_prompt:
     with st.chat_message("user"):
         st.markdown(user_prompt)
 
-    # Build request messages (system prompt + history)
     api_messages = [{"role": "system", "content": system_prompt}]
     for m in st.session_state.messages:
         api_messages.append({"role": m["role"], "content": m["content"]})
