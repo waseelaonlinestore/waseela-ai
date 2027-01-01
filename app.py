@@ -1,4 +1,5 @@
 import os
+import re
 import streamlit as st
 from groq import Groq
 
@@ -9,7 +10,7 @@ st.set_page_config(
     layout="centered"
 )
 
-# 2. Custom CSS: Hide top-right toolbar + Premium Urdu Brand Identity + RTL Chat
+# 2. Custom CSS: Hide toolbar + Brand Banner + Fix RTL Lists & Bidi
 st.markdown(
     """
     <style>
@@ -83,6 +84,7 @@ st.markdown(
         font-weight: 700;
         letter-spacing: 0.5px;
         margin: 4px 0 8px 0;
+        unicode-bidi: isolate;
     }
 
     .waseela-sub {
@@ -115,6 +117,20 @@ st.markdown(
         direction: rtl;
         text-align: right;
     }
+
+    /* Fix bullet lists in RTL mode so bullets appear on the right */
+    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown ul,
+    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown ol {
+        direction: rtl;
+        text-align: right;
+        padding-right: 1.5rem !important;
+        padding-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown li {
+        margin-bottom: 6px;
+    }
     </style>
     """,
     unsafe_allow_html=True
@@ -135,7 +151,29 @@ if not api_key:
 
 client = Groq(api_key=api_key)
 
-# 4. Sidebar controls
+# 4. Helper function to keep URLs and Phone Numbers strictly LTR
+def fix_bidi(text: str) -> str:
+    # Isolate URLs like www.waseelaonlinestore.com
+    text = re.sub(
+        r'(https?://[^\s<>]+|www\.[a-zA-Z0-9.\-]+)',
+        r'<span dir="ltr" style="unicode-bidi: isolate; display: inline-block; direction: ltr;">\1</span>',
+        text
+    )
+    # Isolate Pakistani phone numbers (e.g. 03105613157 or 0310-5613157)
+    text = re.sub(
+        r'(\b0\d{3}[-\s]?\d{7}\b)',
+        r'<span dir="ltr" style="unicode-bidi: isolate; display: inline-block; direction: ltr;">\1</span>',
+        text
+    )
+    # Also isolate any remaining "3157_561_0310" type scrambled patterns if model generates them
+    text = re.sub(
+        r'(\b\d{3,4}[_\-]\d{3,4}[_\-]?\d{3,4}\b)',
+        r'<span dir="ltr" style="unicode-bidi: isolate; display: inline-block; direction: ltr;">03105613157</span>',
+        text
+    )
+    return text
+
+# 5. Sidebar controls
 with st.sidebar:
     st.markdown(
         """
@@ -164,16 +202,29 @@ with st.sidebar:
 
     st.divider()
     st.caption("📞 ہیلپ لائن: 03105613157")
+    st.caption("🌐 ویب سائٹ: www.waseelaonlinestore.com")
     st.caption("کسی بھی شخص کو ایپ کا لنک بھیجیں۔ دیکھنے والے ایپ کو تبدیل یا مینیج نہیں کر سکتے۔")
 
-# 5. Language settings
+# 6. Strict Store Facts & Language settings
+STORE_FACTS_UR = (
+    "اہم اور مستند معلومات (ان کو کبھی غلط یا تبدیل نہ کریں):\n"
+    "- سٹور کا نام: وسیلہ آن لائن سٹور\n"
+    "- ٹیگ لائن: وسیلہ ------ ہر گھر کا سہارا\n"
+    "- آفیشل ویب سائٹ: www.waseelaonlinestore.com (ہرگز www.waseela.com یا کوئی اور غلط ویب سائٹ نہ لکھیں)\n"
+    "- آفیشل فون / واٹس ایپ نمبر: 03105613157 (ہرگز کوئی اور نمبر یا الٹا نمبر نہ لکھیں)\n"
+    "- خدمات: کیش آن ڈیلیوری، آسانی سے واپسی، پاکستان بھر میں ہوم ڈیلیوری۔\n"
+    "- آرڈر کا طریقہ: ویب سائٹ www.waseelaonlinestore.com پر جا کر پروڈکٹ منتخب کریں یا فون/واٹس ایپ 03105613157 پر کال کریں۔\n"
+)
+
 if language == "Urdu Script (اردو)":
     system_prompt = (
-        "You are Waseela Assistant for 'Waseela Online Store' (وسیلہ آن لائن سٹور - ہر گھر کا سہارا، ہیلپ لائن: 03105613157). "
-        "Always spell the brand name as 'وسیلہ' (with ب, never پ). "
-        "Always respond ONLY in clear, natural Urdu using the Urdu script (Nastaliq). "
-        "Avoid mixing English words inside Urdu sentences unless absolutely necessary, to keep RTL text clean. "
-        "Help customers with product information, comparisons, better choices, and daily life questions politely and accurately."
+        "آپ 'وسیلہ آن لائن سٹور' کے آفیشل اسسٹنٹ ہیں۔ "
+        "برانڈ کا نام ہمیشہ 'وسیلہ' (ب کے ساتھ) لکھیں، 'وصیلہ' ہرگز نہیں۔\n"
+        + STORE_FACTS_UR +
+        "جواب ہمیشہ خالص اور آسان اردو رسم الخط (نستعلیق) میں دیں۔ "
+        "ویب سائٹ اور فون نمبر لکھتے وقت انہیں بالکل اسی طرح درج کریں جیسا اوپر دیا گیا ہے، "
+        "اور ان کے گرد کوئی اضافی نشان یا الٹی ترتیب نہ بنائیں۔ "
+        "گاہکوں کی مصنوعات کی معلومات، موازنہ اور بہتر انتخاب میں شائستہ انداز میں مدد کریں۔"
     )
     input_placeholder = "وسیلہ اسسٹنٹ سے کچھ بھی پوچھیں..."
     welcome_text = (
@@ -185,9 +236,14 @@ if language == "Urdu Script (اردو)":
 
 elif language == "Roman Urdu":
     system_prompt = (
-        "You are Waseela Assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara, Helpline: 03105613157). "
-        "Always spell the brand name as 'Waseela'. "
-        "Always respond in natural, polite Roman Urdu (Urdu written in English alphabet). Keep answers clear and helpful."
+        "You are the official assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara).\n"
+        "OFFICIAL FACTS (NEVER CHANGE OR HALLUCINATE):\n"
+        "- Store Name: Waseela Online Store\n"
+        "- Official Website: www.waseelaonlinestore.com (NEVER write www.waseela.com)\n"
+        "- Official Phone / WhatsApp: 03105613157\n"
+        "- Services: Cash on Delivery, Easy Returns, Home Delivery across Pakistan.\n"
+        "- How to order: Visit www.waseelaonlinestore.com or call/WhatsApp 03105613157.\n"
+        "Always respond in natural, polite Roman Urdu. Keep answers clear and helpful."
     )
     input_placeholder = "Waseela Assistant se kuch bhi poochhein..."
     welcome_text = (
@@ -199,8 +255,14 @@ elif language == "Roman Urdu":
 
 else:
     system_prompt = (
-        "You are Waseela Assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara, Helpline: 03105613157). "
-        "Always respond in clear, polite, and helpful English. Help with products information, comparison, and better choices."
+        "You are the official assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara).\n"
+        "OFFICIAL FACTS (NEVER CHANGE OR HALLUCINATE):\n"
+        "- Store Name: Waseela Online Store\n"
+        "- Official Website: www.waseelaonlinestore.com (NEVER write www.waseela.com)\n"
+        "- Official Phone / WhatsApp: 03105613157\n"
+        "- Services: Cash on Delivery, Easy Returns, Home Delivery across Pakistan.\n"
+        "- How to order: Visit www.waseelaonlinestore.com or call/WhatsApp 03105613157.\n"
+        "Always respond in clear, polite, and helpful English."
     )
     input_placeholder = "Ask Waseela Assistant anything..."
     welcome_text = (
@@ -214,7 +276,7 @@ else:
 if urdu_mode:
     st.markdown('<div class="urdu-rtl">', unsafe_allow_html=True)
 
-# 6. Premium Brand Banner
+# 7. Premium Brand Banner
 st.markdown(
     """
     <div class="waseela-banner">
@@ -227,7 +289,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# 7. Initialize or reset chat history
+# 8. Initialize or reset chat history
 if "messages" not in st.session_state or "lang" not in st.session_state:
     st.session_state.messages = [
         {"role": "assistant", "content": welcome_text}
@@ -239,12 +301,13 @@ elif st.session_state.lang != language:
     ]
     st.session_state.lang = language
 
-# 8. Display chat messages
+# 9. Display chat messages
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
-        st.markdown(msg["content"])
+        content_to_show = fix_bidi(msg["content"]) if msg["role"] == "assistant" else msg["content"]
+        st.markdown(content_to_show, unsafe_allow_html=True)
 
-# 9. Chat input and response
+# 10. Chat input and response
 user_prompt = st.chat_input(input_placeholder)
 
 if user_prompt:
@@ -262,7 +325,7 @@ if user_prompt:
                 response = client.chat.completions.create(
                     model="openai/gpt-oss-120b",
                     messages=api_messages,
-                    temperature=0.3
+                    temperature=0.2
                 )
                 reply = response.choices[0].message.content
 
