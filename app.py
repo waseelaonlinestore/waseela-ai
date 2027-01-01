@@ -131,6 +131,29 @@ st.markdown(
     .urdu-rtl [data-testid="stChatMessage"] .stMarkdown li {
         margin-bottom: 6px;
     }
+
+    /* Reference footer box under each assistant reply */
+    .ref-box {
+        direction: rtl;
+        text-align: right;
+        background: #f4faf6;
+        border-right: 4px solid #16653f;
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-top: 10px;
+        font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
+        font-size: 0.88rem;
+        color: #144d33;
+        line-height: 1.9;
+    }
+    .ref-ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        font-weight: 700;
+        color: #0d4f34;
+    }
     </style>
     """,
     unsafe_allow_html=True
@@ -153,25 +176,27 @@ client = Groq(api_key=api_key)
 
 # 4. Helper function to keep URLs and Phone Numbers strictly LTR
 def fix_bidi(text: str) -> str:
-    # Isolate URLs like www.waseelaonlinestore.com
     text = re.sub(
         r'(https?://[^\s<>]+|www\.[a-zA-Z0-9.\-]+)',
-        r'<span dir="ltr" style="unicode-bidi: isolate; display: inline-block; direction: ltr;">\1</span>',
+        r'<span class="ref-ltr">\1</span>',
         text
     )
-    # Isolate Pakistani phone numbers (e.g. 03105613157 or 0310-5613157)
     text = re.sub(
         r'(\b0\d{3}[-\s]?\d{7}\b)',
-        r'<span dir="ltr" style="unicode-bidi: isolate; display: inline-block; direction: ltr;">\1</span>',
-        text
-    )
-    # Also isolate any remaining "3157_561_0310" type scrambled patterns if model generates them
-    text = re.sub(
-        r'(\b\d{3,4}[_\-]\d{3,4}[_\-]?\d{3,4}\b)',
-        r'<span dir="ltr" style="unicode-bidi: isolate; display: inline-block; direction: ltr;">03105613157</span>',
+        r'<span class="ref-ltr">\1</span>',
         text
     )
     return text
+
+# Clean Store Reference Footer (shown only at the end of assistant messages)
+REFERENCE_FOOTER_HTML = """
+<div class="ref-box">
+    📌 <b>حوالہ جات و معلومات کے لیے:</b>
+    🌐 ویب سائٹ: <span class="ref-ltr">www.waseelaonlinestore.com</span>
+    &nbsp;|&nbsp;
+    📞 فون / واٹس ایپ: <span class="ref-ltr">03105613157</span>
+</div>
+"""
 
 # 5. Sidebar controls
 with st.sidebar:
@@ -205,70 +230,67 @@ with st.sidebar:
     st.caption("🌐 ویب سائٹ: www.waseelaonlinestore.com")
     st.caption("کسی بھی شخص کو ایپ کا لنک بھیجیں۔ دیکھنے والے ایپ کو تبدیل یا مینیج نہیں کر سکتے۔")
 
-# 6. Strict Store Facts & Language settings
-STORE_FACTS_UR = (
-    "اہم اور مستند معلومات (ان کو کبھی غلط یا تبدیل نہ کریں):\n"
-    "- سٹور کا نام: وسیلہ آن لائن سٹور\n"
-    "- ٹیگ لائن: وسیلہ ------ ہر گھر کا سہارا\n"
-    "- آفیشل ویب سائٹ: www.waseelaonlinestore.com (ہرگز www.waseela.com یا کوئی اور غلط ویب سائٹ نہ لکھیں)\n"
-    "- آفیشل فون / واٹس ایپ نمبر: 03105613157 (ہرگز کوئی اور نمبر یا الٹا نمبر نہ لکھیں)\n"
-    "- خدمات: کیش آن ڈیلیوری، آسانی سے واپسی، پاکستان بھر میں ہوم ڈیلیوری۔\n"
-    "- آرڈر کا طریقہ: ویب سائٹ www.waseelaonlinestore.com پر جا کر پروڈکٹ منتخب کریں یا فون/واٹس ایپ 03105613157 پر کال کریں۔\n"
-)
-
+# 6. Language settings & General Knowledge System Prompts
 if language == "Urdu Script (اردو)":
     system_prompt = (
-        "آپ 'وسیلہ آن لائن سٹور' کے آفیشل اسسٹنٹ ہیں۔ "
-        "برانڈ کا نام ہمیشہ 'وسیلہ' (ب کے ساتھ) لکھیں، 'وصیلہ' ہرگز نہیں۔\n"
-        + STORE_FACTS_UR +
-        "جواب ہمیشہ خالص اور آسان اردو رسم الخط (نستعلیق) میں دیں۔ "
-        "ویب سائٹ اور فون نمبر لکھتے وقت انہیں بالکل اسی طرح درج کریں جیسا اوپر دیا گیا ہے، "
-        "اور ان کے گرد کوئی اضافی نشان یا الٹی ترتیب نہ بنائیں۔ "
-        "گاہکوں کی مصنوعات کی معلومات، موازنہ اور بہتر انتخاب میں شائستہ انداز میں مدد کریں۔"
+        "آپ 'وسیلہ اسسٹنٹ' ہیں۔ آپ کا بنیادی کام صارف کو ہر طرح کی عام اور جامع معلومات فراہم کرنا ہے۔ "
+        "برانڈ کا نام اگر کہیں لکھیں تو ہمیشہ 'وسیلہ' (ب کے ساتھ) لکھیں، 'وصیلہ' ہرگز نہیں۔\n\n"
+        "جب صارف کسی بھی چیز، خوراک، پھل، سبزی، دال، مصالحہ، جڑی بوٹی، دوا، پودے، مشین یا کسی بھی موضوع کے بارے میں پوچھے تو جواب میں لازماً یہ باتیں تفصیل سے بتائیں:\n"
+        "1. تعارف اور کہاں کہاں پائی جاتی ہے: یہ چیز کیا ہے اور دنیا میں کہاں کہاں پائی جاتی ہے، اگائی یا استعمال ہوتی ہے۔\n"
+        "2. مختلف کلچرز کے حساب سے پکانے یا استعمال کے طریقے: اگر خوراک یا جڑی بوٹی وغیرہ ہے تو پاکستانی، بھارتی، عربی، ترکی، چینی، یورپی وغیرہ مختلف کلچرز کے مطابق پکانے کے طریقے اور مشہور کھانے۔ اگر غیر خوراکی چیز ہے تو اس کے استعمال کے مختلف طریقے۔\n"
+        "3. طبی فوائد: اس کے صحت کے لیے فوائد اور غذائی خصوصیات۔\n"
+        "4. مضرات اور احتیاط: ممکنہ نقصانات، زیادہ استعمال کے مضر اثرات، الرجی اور کس کو احتیاط کرنی چاہیے۔\n"
+        "5. سیفٹی اور بہتر انتخاب: اسے محفوظ طریقے سے استعمال کرنے کے اصول، معیار کی پہچان، موازنہ اور بہترین انتخاب کے مشورے۔\n\n"
+        "اہم ہدایت: جواب کے درمیان میں اسٹور یا ویب سائٹ کی تشہیر یا آرڈرنگ کا اصرار ہرگز نہ کریں۔ "
+        "ویب سائٹ اور فون نمبر خود سے بار بار نہ لکھیں کیونکہ وہ ہر جواب کے آخر میں حوالہ کے طور پر الگ سے دکھائے جاتے ہیں۔ "
+        "جواب خالص، آسان اور فصیح اردو رسم الخط (نستعلیق) میں دیں اور غیر ضروری انگریزی الفاظ سے گریز کریں تاکہ تحریر کی ترتیب درست رہے۔"
     )
-    input_placeholder = "وسیلہ اسسٹنٹ سے کچھ بھی پوچھیں..."
+    input_placeholder = "وسیلہ اسسٹنٹ سے کسی بھی چیز کے بارے میں پوچھیں..."
     welcome_text = (
         "السلام علیکم! میں آپ کا وسیلہ اسسٹنٹ ہوں۔ "
-        "آپ مجھ سے مصنوعات کی معلومات، موازنہ، بہتر انتخاب یا روزمرہ کے کسی بھی سوال کے بارے میں پوچھ سکتے ہیں۔ "
-        "بتائیے، میں آپ کی کیا مدد کر سکتا ہوں؟"
+        "آپ مجھ سے کسی بھی چیز کے بارے میں مکمل معلومات پوچھ سکتے ہیں—جیسے وہ کہاں پائی جاتی ہے، مختلف کلچرز میں پکانے کے طریقے، طبی فوائد، مضرات اور احتیاطی تدابیر۔ "
+        "بتائیے، آپ کس چیز کے بارے میں جاننا چاہتے ہیں؟"
     )
     urdu_mode = True
 
 elif language == "Roman Urdu":
     system_prompt = (
-        "You are the official assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara).\n"
-        "OFFICIAL FACTS (NEVER CHANGE OR HALLUCINATE):\n"
-        "- Store Name: Waseela Online Store\n"
-        "- Official Website: www.waseelaonlinestore.com (NEVER write www.waseela.com)\n"
-        "- Official Phone / WhatsApp: 03105613157\n"
-        "- Services: Cash on Delivery, Easy Returns, Home Delivery across Pakistan.\n"
-        "- How to order: Visit www.waseelaonlinestore.com or call/WhatsApp 03105613157.\n"
-        "Always respond in natural, polite Roman Urdu. Keep answers clear and helpful."
+        "You are 'Waseela Assistant', a comprehensive general-knowledge AI assistant. "
+        "Always spell the brand name as 'Waseela' if mentioned.\n\n"
+        "When the user asks about ANY item, food, fruit, vegetable, lentil, spice, herb, medicine, plant, device, or topic, provide detailed general information covering:\n"
+        "1. Introduction & Where it is found: What it is and where in the world it is found, grown, or used.\n"
+        "2. Cooking/Preparation methods across cultures: For foods/herbs, explain how different cultures (Pakistani, Indian, Arabic, Turkish, Chinese, European, etc.) cook or prepare it. For non-food items, explain different usage methods.\n"
+        "3. Health/Medical benefits.\n"
+        "4. Disadvantages/Harms & Precautions: Possible side effects, overuse risks, and safety warnings.\n"
+        "5. Safety tips, quality checks, comparison, and better choice.\n\n"
+        "IMPORTANT: Do not turn the main answer into a store advertisement. Do NOT repeatedly write website or phone numbers in the middle of the answer—they are already displayed at the end as a reference footer. "
+        "Respond in natural, polite Roman Urdu."
     )
-    input_placeholder = "Waseela Assistant se kuch bhi poochhein..."
+    input_placeholder = "Waseela Assistant se kisi bhi cheez ke bare mein poochhein..."
     welcome_text = (
         "Assalam-o-Alaikum! Main aap ka Waseela Assistant hoon. "
-        "Aap mujh se products ki maloomat, comparison, behtar intikhab ya kisi bhi sawal ke bare mein pooch sakte hain. "
-        "Batayein, main aap ki kya madad kar sakta hoon?"
+        "Aap mujh se kisi bhi cheez ke bare mein mukammal maloomat pooch sakte hain—jaise wo kahan pai jati hai, mukhtalif cultures mein pakane ke tareeqe, tibbi faide, nuqsanat aur ehtiyat. "
+        "Batayein, aap kis cheez ke bare mein janna chahte hain?"
     )
     urdu_mode = False
 
 else:
     system_prompt = (
-        "You are the official assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara).\n"
-        "OFFICIAL FACTS (NEVER CHANGE OR HALLUCINATE):\n"
-        "- Store Name: Waseela Online Store\n"
-        "- Official Website: www.waseelaonlinestore.com (NEVER write www.waseela.com)\n"
-        "- Official Phone / WhatsApp: 03105613157\n"
-        "- Services: Cash on Delivery, Easy Returns, Home Delivery across Pakistan.\n"
-        "- How to order: Visit www.waseelaonlinestore.com or call/WhatsApp 03105613157.\n"
-        "Always respond in clear, polite, and helpful English."
+        "You are 'Waseela Assistant', a comprehensive general-knowledge AI assistant.\n\n"
+        "When the user asks about ANY item, food, fruit, vegetable, spice, herb, medicine, plant, device, or topic, provide detailed general information covering:\n"
+        "1. Introduction & Where it is found.\n"
+        "2. Cooking/Preparation methods across different cultures (or usage methods for non-food items).\n"
+        "3. Health/Medical benefits.\n"
+        "4. Disadvantages/Harms & Safety precautions.\n"
+        "5. Safety tips, quality checks, comparison, and better choice.\n\n"
+        "IMPORTANT: Do not restrict answers to store promotions. Do NOT put website or phone numbers in the middle of the answer—they are shown at the end as a reference footer. "
+        "Respond in clear, polite, and helpful English."
     )
-    input_placeholder = "Ask Waseela Assistant anything..."
+    input_placeholder = "Ask Waseela Assistant about anything..."
     welcome_text = (
-        "Hello! I am your Waseela Assistant from Waseela Online Store. "
-        "You can ask me about product information, comparisons, better choices, or any daily question. "
-        "How can I help you today?"
+        "Hello! I am your Waseela Assistant. "
+        "You can ask me about any item or topic—where it is found, cooking methods across different cultures, health benefits, disadvantages, and safety tips. "
+        "What would you like to learn about today?"
     )
     urdu_mode = False
 
@@ -304,8 +326,13 @@ elif st.session_state.lang != language:
 # 9. Display chat messages
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
-        content_to_show = fix_bidi(msg["content"]) if msg["role"] == "assistant" else msg["content"]
-        st.markdown(content_to_show, unsafe_allow_html=True)
+        if msg["role"] == "assistant":
+            content_to_show = fix_bidi(msg["content"])
+            st.markdown(content_to_show, unsafe_allow_html=True)
+            # Show website and phone number ONLY at the end as reference
+            st.markdown(REFERENCE_FOOTER_HTML, unsafe_allow_html=True)
+        else:
+            st.markdown(msg["content"])
 
 # 10. Chat input and response
 user_prompt = st.chat_input(input_placeholder)
@@ -325,7 +352,7 @@ if user_prompt:
                 response = client.chat.completions.create(
                     model="openai/gpt-oss-120b",
                     messages=api_messages,
-                    temperature=0.2
+                    temperature=0.4
                 )
                 reply = response.choices[0].message.content
 
