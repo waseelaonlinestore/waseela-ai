@@ -4,7 +4,7 @@ from groq import Groq
 
 # 1. Page configuration
 st.set_page_config(
-    page_title="وسیلہ آن لائن سٹور | AI Assistant",
+    page_title="وسیلہ آن لائن سٹور | Assistant",
     page_icon="🛍️",
     layout="centered"
 )
@@ -169,15 +169,15 @@ with st.sidebar:
 # 5. Language settings
 if language == "Urdu Script (اردو)":
     system_prompt = (
-        "You are Waseela AI Assistant for 'Waseela Online Store' (وسیلہ آن لائن سٹور - ہر گھر کا سہارا، ہیلپ لائن: 03105613157). "
+        "You are Waseela Assistant for 'Waseela Online Store' (وسیلہ آن لائن سٹور - ہر گھر کا سہارا، ہیلپ لائن: 03105613157). "
         "Always spell the brand name as 'وسیلہ' (with ب, never پ). "
         "Always respond ONLY in clear, natural Urdu using the Urdu script (Nastaliq). "
-        "Even if the user writes in English or Roman Urdu, write your entire reply in Urdu script. "
+        "Avoid mixing English words inside Urdu sentences unless absolutely necessary, to keep RTL text clean. "
         "Help customers with product information, comparisons, better choices, and daily life questions politely and accurately."
     )
-    input_placeholder = "وسیلہ AI اسسٹنٹ سے کچھ بھی پوچھیں..."
+    input_placeholder = "وسیلہ اسسٹنٹ سے کچھ بھی پوچھیں..."
     welcome_text = (
-        "السلام علیکم! میں **وسیلہ AI اسسٹنٹ** ہوں۔ "
+        "السلام علیکم! میں آپ کا وسیلہ اسسٹنٹ ہوں۔ "
         "آپ مجھ سے مصنوعات کی معلومات، موازنہ، بہتر انتخاب یا روزمرہ کے کسی بھی سوال کے بارے میں پوچھ سکتے ہیں۔ "
         "بتائیے، میں آپ کی کیا مدد کر سکتا ہوں؟"
     )
@@ -185,13 +185,13 @@ if language == "Urdu Script (اردو)":
 
 elif language == "Roman Urdu":
     system_prompt = (
-        "You are Waseela AI Assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara, Helpline: 03105613157). "
+        "You are Waseela Assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara, Helpline: 03105613157). "
         "Always spell the brand name as 'Waseela'. "
         "Always respond in natural, polite Roman Urdu (Urdu written in English alphabet). Keep answers clear and helpful."
     )
-    input_placeholder = "Waseela AI Assistant se kuch bhi poochhein..."
+    input_placeholder = "Waseela Assistant se kuch bhi poochhein..."
     welcome_text = (
-        "Assalam-o-Alaikum! Main **Waseela AI Assistant** hoon (Waseela Online Store - Har Ghar Ka Sahara). "
+        "Assalam-o-Alaikum! Main aap ka Waseela Assistant hoon. "
         "Aap mujh se products ki maloomat, comparison, behtar intikhab ya kisi bhi sawal ke bare mein pooch sakte hain. "
         "Batayein, main aap ki kya madad kar sakta hoon?"
     )
@@ -199,12 +199,12 @@ elif language == "Roman Urdu":
 
 else:
     system_prompt = (
-        "You are Waseela AI Assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara, Helpline: 03105613157). "
+        "You are Waseela Assistant for 'Waseela Online Store' (Waseela - Har Ghar Ka Sahara, Helpline: 03105613157). "
         "Always respond in clear, polite, and helpful English. Help with products information, comparison, and better choices."
     )
-    input_placeholder = "Ask Waseela AI Assistant anything..."
+    input_placeholder = "Ask Waseela Assistant anything..."
     welcome_text = (
-        "Hello! I am **Waseela AI Assistant** from **Waseela Online Store**. "
+        "Hello! I am your Waseela Assistant from Waseela Online Store. "
         "You can ask me about product information, comparisons, better choices, or any daily question. "
         "How can I help you today?"
     )
