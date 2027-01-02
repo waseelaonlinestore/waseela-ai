@@ -10,7 +10,7 @@ st.set_page_config(
     layout="centered"
 )
 
-# 2. Custom CSS: Hide toolbar + Brand Banner + Fix RTL Lists & Bidi
+# 2. Base CSS: Hide top-right toolbar + Premium Brand Banner
 st.markdown(
     """
     <style>
@@ -43,7 +43,7 @@ st.markdown(
     .block-container {
         padding-top: 1.5rem !important;
         padding-bottom: 5rem !important;
-        max-width: 760px;
+        max-width: 780px !important;
     }
 
     /* Premium Green & Gold Brand Banner */
@@ -95,43 +95,6 @@ st.markdown(
         margin: 0;
     }
 
-    /* Chat message styling */
-    [data-testid="stChatMessage"] .stMarkdown p,
-    [data-testid="stChatMessage"] .stMarkdown li,
-    [data-testid="stChatMessage"] .stMarkdown h1,
-    [data-testid="stChatMessage"] .stMarkdown h2,
-    [data-testid="stChatMessage"] .stMarkdown h3,
-    [data-testid="stChatMessage"] .stMarkdown td,
-    [data-testid="stChatMessage"] .stMarkdown th {
-        font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif;
-        line-height: 2.15;
-    }
-
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown p,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown li,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown h1,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown h2,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown h3,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown td,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown th {
-        direction: rtl;
-        text-align: right;
-    }
-
-    /* Fix bullet lists in RTL mode so bullets appear on the right */
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown ul,
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown ol {
-        direction: rtl;
-        text-align: right;
-        padding-right: 1.5rem !important;
-        padding-left: 0 !important;
-        margin-right: 0 !important;
-    }
-
-    .urdu-rtl [data-testid="stChatMessage"] .stMarkdown li {
-        margin-bottom: 6px;
-    }
-
     /* Reference footer box under each assistant reply */
     .ref-box {
         direction: rtl;
@@ -147,9 +110,9 @@ st.markdown(
         line-height: 1.9;
     }
     .ref-ltr {
-        direction: ltr;
-        unicode-bidi: isolate;
-        display: inline-block;
+        direction: ltr !important;
+        unicode-bidi: isolate !important;
+        display: inline !important;
         font-family: 'Segoe UI', Tahoma, sans-serif;
         font-weight: 700;
         color: #0d4f34;
@@ -236,14 +199,14 @@ if language == "Urdu Script (اردو)":
         "آپ 'وسیلہ اسسٹنٹ' ہیں۔ آپ کا بنیادی کام صارف کو ہر طرح کی عام اور جامع معلومات فراہم کرنا ہے۔ "
         "برانڈ کا نام اگر کہیں لکھیں تو ہمیشہ 'وسیلہ' (ب کے ساتھ) لکھیں، 'وصیلہ' ہرگز نہیں۔\n\n"
         "جب صارف کسی بھی چیز، خوراک، پھل، سبزی، دال، مصالحہ، جڑی بوٹی، دوا، پودے، مشین یا کسی بھی موضوع کے بارے میں پوچھے تو جواب میں لازماً یہ باتیں تفصیل سے بتائیں:\n"
-        "1. تعارف اور کہاں کہاں پائی جاتی ہے: یہ چیز کیا ہے اور دنیا میں کہاں کہاں پائی جاتی ہے، اگائی یا استعمال ہوتی ہے۔\n"
-        "2. مختلف کلچرز کے حساب سے پکانے یا استعمال کے طریقے: اگر خوراک یا جڑی بوٹی وغیرہ ہے تو پاکستانی، بھارتی، عربی، ترکی، چینی، یورپی وغیرہ مختلف کلچرز کے مطابق پکانے کے طریقے اور مشہور کھانے۔ اگر غیر خوراکی چیز ہے تو اس کے استعمال کے مختلف طریقے۔\n"
-        "3. طبی فوائد: اس کے صحت کے لیے فوائد اور غذائی خصوصیات۔\n"
-        "4. مضرات اور احتیاط: ممکنہ نقصانات، زیادہ استعمال کے مضر اثرات، الرجی اور کس کو احتیاط کرنی چاہیے۔\n"
-        "5. سیفٹی اور بہتر انتخاب: اسے محفوظ طریقے سے استعمال کرنے کے اصول، معیار کی پہچان، موازنہ اور بہترین انتخاب کے مشورے۔\n\n"
-        "اہم ہدایت: جواب کے درمیان میں اسٹور یا ویب سائٹ کی تشہیر یا آرڈرنگ کا اصرار ہرگز نہ کریں۔ "
-        "ویب سائٹ اور فون نمبر خود سے بار بار نہ لکھیں کیونکہ وہ ہر جواب کے آخر میں حوالہ کے طور پر الگ سے دکھائے جاتے ہیں۔ "
-        "جواب خالص، آسان اور فصیح اردو رسم الخط (نستعلیق) میں دیں اور غیر ضروری انگریزی الفاظ سے گریز کریں تاکہ تحریر کی ترتیب درست رہے۔"
+        "1. تعارف اور کہاں کہاں پائی جاتی ہے۔\n"
+        "2. مختلف کلچرز کے حساب سے پکانے یا استعمال کے طریقے۔\n"
+        "3. طبی فوائد اور غذائی خصوصیات۔\n"
+        "4. مضرات، احتیاط اور ممکنہ نقصانات۔\n"
+        "5. سیفٹی، معیار کی پہچان اور بہتر انتخاب۔\n\n"
+        "فارمیٹنگ ہدایت: جواب میں صرف خالص اردو رسم الخط استعمال کریں اور اردو کے رموزِ اوقاف (۔ ، ؟) لگائیں۔ "
+        "ہیڈنگز اور بلٹ پوائنٹس سادہ مارک ڈاؤن میں دیں۔ "
+        "جواب کے درمیان میں اسٹور یا ویب سائٹ کی تشہیر نہ کریں کیونکہ ویب سائٹ اور فون نمبر ہر جواب کے آخر میں حوالہ باکس میں خود بخود دکھ رہے ہیں۔"
     )
     input_placeholder = "وسیلہ اسسٹنٹ سے کسی بھی چیز کے بارے میں پوچھیں..."
     welcome_text = (
@@ -258,12 +221,12 @@ elif language == "Roman Urdu":
         "You are 'Waseela Assistant', a comprehensive general-knowledge AI assistant. "
         "Always spell the brand name as 'Waseela' if mentioned.\n\n"
         "When the user asks about ANY item, food, fruit, vegetable, lentil, spice, herb, medicine, plant, device, or topic, provide detailed general information covering:\n"
-        "1. Introduction & Where it is found: What it is and where in the world it is found, grown, or used.\n"
-        "2. Cooking/Preparation methods across cultures: For foods/herbs, explain how different cultures (Pakistani, Indian, Arabic, Turkish, Chinese, European, etc.) cook or prepare it. For non-food items, explain different usage methods.\n"
+        "1. Introduction & Where it is found.\n"
+        "2. Cooking/Preparation methods across cultures.\n"
         "3. Health/Medical benefits.\n"
-        "4. Disadvantages/Harms & Precautions: Possible side effects, overuse risks, and safety warnings.\n"
+        "4. Disadvantages/Harms & Precautions.\n"
         "5. Safety tips, quality checks, comparison, and better choice.\n\n"
-        "IMPORTANT: Do not turn the main answer into a store advertisement. Do NOT repeatedly write website or phone numbers in the middle of the answer—they are already displayed at the end as a reference footer. "
+        "Do NOT put website or phone numbers in the middle of the answer—they are shown at the end as a reference footer. "
         "Respond in natural, polite Roman Urdu."
     )
     input_placeholder = "Waseela Assistant se kisi bhi cheez ke bare mein poochhein..."
@@ -279,11 +242,11 @@ else:
         "You are 'Waseela Assistant', a comprehensive general-knowledge AI assistant.\n\n"
         "When the user asks about ANY item, food, fruit, vegetable, spice, herb, medicine, plant, device, or topic, provide detailed general information covering:\n"
         "1. Introduction & Where it is found.\n"
-        "2. Cooking/Preparation methods across different cultures (or usage methods for non-food items).\n"
+        "2. Cooking/Preparation methods across different cultures.\n"
         "3. Health/Medical benefits.\n"
         "4. Disadvantages/Harms & Safety precautions.\n"
         "5. Safety tips, quality checks, comparison, and better choice.\n\n"
-        "IMPORTANT: Do not restrict answers to store promotions. Do NOT put website or phone numbers in the middle of the answer—they are shown at the end as a reference footer. "
+        "Do NOT put website or phone numbers in the middle of the answer—they are shown at the end as a reference footer. "
         "Respond in clear, polite, and helpful English."
     )
     input_placeholder = "Ask Waseela Assistant about anything..."
@@ -294,11 +257,122 @@ else:
     )
     urdu_mode = False
 
-# Apply RTL direction wrapper class for Urdu mode
+# 7. Dedicated Global Urdu RTL CSS (applied directly to chat messages when Urdu mode is active)
 if urdu_mode:
-    st.markdown('<div class="urdu-rtl">', unsafe_allow_html=True)
+    st.markdown(
+        """
+        <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
 
-# 7. Premium Brand Banner
+        /* Full width chat content */
+        [data-testid="stChatMessageContent"] {
+            width: 100% !important;
+            flex: 1 1 auto !important;
+        }
+
+        [data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+        [data-testid="stChatMessage"] .stMarkdown {
+            direction: rtl !important;
+            text-align: right !important;
+            width: 100% !important;
+            display: block !important;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif !important;
+            font-size: 1.05rem !important;
+            line-height: 2.25 !important;
+        }
+
+        /* Headings on the right */
+        [data-testid="stChatMessage"] h1,
+        [data-testid="stChatMessage"] h2,
+        [data-testid="stChatMessage"] h3,
+        [data-testid="stChatMessage"] h4,
+        [data-testid="stChatMessage"] h5 {
+            direction: rtl !important;
+            text-align: right !important;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif !important;
+            line-height: 2.3 !important;
+            margin-top: 1rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+
+        /* Paragraphs, list items, blockquotes */
+        [data-testid="stChatMessage"] p,
+        [data-testid="stChatMessage"] li,
+        [data-testid="stChatMessage"] blockquote {
+            direction: rtl !important;
+            text-align: right !important;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif !important;
+            line-height: 2.25 !important;
+        }
+
+        /* Bullet & numbered lists on RIGHT side */
+        [data-testid="stChatMessage"] ul {
+            direction: rtl !important;
+            text-align: right !important;
+            list-style-type: disc !important;
+            list-style-position: outside !important;
+            padding-right: 1.8rem !important;
+            padding-left: 0 !important;
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+        }
+
+        [data-testid="stChatMessage"] ol {
+            direction: rtl !important;
+            text-align: right !important;
+            list-style-type: decimal !important;
+            list-style-position: outside !important;
+            padding-right: 1.8rem !important;
+            padding-left: 0 !important;
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+        }
+
+        [data-testid="stChatMessage"] li {
+            direction: rtl !important;
+            text-align: right !important;
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+            padding-right: 0.2rem !important;
+        }
+
+        [data-testid="stChatMessage"] li::marker {
+            color: #16653f !important;
+            font-weight: bold !important;
+        }
+
+        /* Nested lists */
+        [data-testid="stChatMessage"] ul ul,
+        [data-testid="stChatMessage"] ol ol,
+        [data-testid="stChatMessage"] ul ol,
+        [data-testid="stChatMessage"] ol ul {
+            padding-right: 1.5rem !important;
+            padding-left: 0 !important;
+        }
+
+        /* Tables strictly RTL and full width */
+        [data-testid="stChatMessage"] table {
+            direction: rtl !important;
+            text-align: right !important;
+            width: 100% !important;
+            margin-right: 0 !important;
+            margin-left: auto !important;
+            border-collapse: collapse !important;
+        }
+
+        [data-testid="stChatMessage"] th,
+        [data-testid="stChatMessage"] td {
+            direction: rtl !important;
+            text-align: right !important;
+            font-family: 'Noto Nastaliq Urdu', 'Segoe UI', Tahoma, sans-serif !important;
+            padding: 8px 10px !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+# 8. Premium Brand Banner
 st.markdown(
     """
     <div class="waseela-banner">
@@ -311,7 +385,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# 8. Initialize or reset chat history
+# 9. Initialize or reset chat history
 if "messages" not in st.session_state or "lang" not in st.session_state:
     st.session_state.messages = [
         {"role": "assistant", "content": welcome_text}
@@ -323,18 +397,17 @@ elif st.session_state.lang != language:
     ]
     st.session_state.lang = language
 
-# 9. Display chat messages
+# 10. Display chat messages
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         if msg["role"] == "assistant":
             content_to_show = fix_bidi(msg["content"])
             st.markdown(content_to_show, unsafe_allow_html=True)
-            # Show website and phone number ONLY at the end as reference
             st.markdown(REFERENCE_FOOTER_HTML, unsafe_allow_html=True)
         else:
             st.markdown(msg["content"])
 
-# 10. Chat input and response
+# 11. Chat input and response
 user_prompt = st.chat_input(input_placeholder)
 
 if user_prompt:
@@ -361,6 +434,3 @@ if user_prompt:
 
     except Exception as e:
         st.error(f"Error communicating with Groq API: {e}")
-
-if urdu_mode:
-    st.markdown('</div>', unsafe_allow_html=True)
